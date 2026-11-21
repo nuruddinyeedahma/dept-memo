@@ -127,19 +127,17 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
             </button>
           ))}
         </div>
-        <div className="sort-row">
-          {activeChip !== 'frequent' && !search && (
-            <>
-              <span className="sort-label">เรียงตาม</span>
-              <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
-                ชื่อ ก-ฮ
-              </button>
-              <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
-                ราคา
-              </button>
-            </>
-          )}
-        </div>
+        {activeChip !== 'frequent' && !search && (
+          <div className="sort-row">
+            <span className="sort-label">เรียงตาม</span>
+            <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
+              ชื่อ ก-ฮ
+            </button>
+            <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
+              ราคา
+            </button>
+          </div>
+        )}
         <div className="search-box" style={{ marginTop: 10 }}>
           <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
           <input
