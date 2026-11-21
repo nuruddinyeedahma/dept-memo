@@ -39,7 +39,6 @@ export default function ShopSellPage() {
   const [lastSaved, setLastSaved] = useState(null);
   const [activeChip, setActiveChip] = useState('all');
   const [sortBy, setSortBy] = useState('name');
-  const [showSearch, setShowSearch] = useState(true);
   const [search, setSearch] = useState('');
   const [showCustomerPicker, setShowCustomerPicker] = useState(false);
   const [customerSearch, setCustomerSearch] = useState('');
@@ -251,24 +250,11 @@ export default function ShopSellPage() {
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                className="icon-btn-light"
-                style={{ marginLeft: 'auto' }}
-                onClick={() => {
-                  setShowSearch((s) => !s);
-                  setSearch('');
-                }}
-              >
-                ⌕
-              </button>
             </div>
-            {showSearch && (
-              <div className="search-box" style={{ marginTop: 10 }}>
-                <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-                <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-              </div>
-            )}
+            <div className="search-box" style={{ marginTop: 10 }}>
+              <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
+              <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
 
             <div className="item-grid">
               {visibleItems.map((item) => {

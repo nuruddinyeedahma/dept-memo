@@ -10,7 +10,6 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
   const [busy, setBusy] = useState(false);
   const [activeChip, setActiveChip] = useState('frequent');
   const [sortBy, setSortBy] = useState('name');
-  const [showSearch, setShowSearch] = useState(true);
   const [search, setSearch] = useState('');
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItem, setNewItem] = useState({ name: '', price: '', category: '' });
@@ -140,28 +139,15 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
               </button>
             </>
           )}
-          <button
-            type="button"
-            className="icon-btn-light"
-            style={{ marginLeft: 'auto' }}
-            onClick={() => {
-              setShowSearch((s) => !s);
-              setSearch('');
-            }}
-          >
-            ⌕
-          </button>
         </div>
-        {showSearch && (
-          <div className="search-box" style={{ marginTop: 10 }}>
-            <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-            <input
-              placeholder="ค้นหาสินค้า"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        )}
+        <div className="search-box" style={{ marginTop: 10 }}>
+          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
+          <input
+            placeholder="ค้นหาสินค้า"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
 
       <div className="section-pad" style={{ paddingTop: 12 }}>
