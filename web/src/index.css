@@ -749,6 +749,9 @@ a:hover {
   height: 30px;
   border-radius: 8px;
   border: 1px dashed var(--dashed-border);
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
   color: var(--muted-faint);
   font-size: 17px;
   display: flex;
