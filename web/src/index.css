@@ -75,18 +75,12 @@ a:hover {
     max-width: 720px;
     box-shadow: 0 0 60px rgba(0, 0, 0, .18);
   }
-  .fab {
-    --fab-x: 310px;
-  }
 }
 
 /* iPad landscape and larger tablets. */
 @media (min-width: 1024px) {
   .app {
     max-width: 860px;
-  }
-  .fab {
-    --fab-x: 380px;
   }
 }
 
@@ -464,9 +458,11 @@ a:hover {
 
 .fab {
   position: fixed;
-  right: 50%;
-  --fab-x: 190px;
-  transform: translateX(var(--fab-x));
+  /* Same 20px edge margin as .section-pad, measured in from .app's actual
+     right edge - min() collapses to 20px flat once the viewport is narrower
+     than --app-max-w, so .app fills the screen edge-to-edge. */
+  --app-max-w: 480px;
+  right: calc(50vw - min(var(--app-max-w), 100vw) / 2 + 20px);
   bottom: 90px;
   display: flex;
   align-items: center;
@@ -482,17 +478,22 @@ a:hover {
   box-shadow: 0 10px 22px rgba(60, 40, 10, .35);
 }
 
-@media (max-width: 520px) {
+/* Mirrors .app's own width breakpoints above, so .fab tracks whatever edge
+   .app actually has at each size instead of drifting out of sync with it. */
+@media (min-width: 768px) {
   .fab {
-    right: 20px;
-    --fab-x: 0px;
+    --app-max-w: 720px;
+  }
+}
+@media (min-width: 1024px) {
+  .fab {
+    --app-max-w: 860px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .fab {
     right: 20px;
-    --fab-x: 0px;
   }
 }
 
@@ -1694,13 +1695,6 @@ select {
 .pay-section-header button:active {
   transform: scale(.96);
   opacity: .8;
-}
-
-/* .fab is offset with a translateX (desktop/tablet) that the shared :active
-   rule above would otherwise clobber, snapping it to viewport center on
-   press. Recompose the same offset with the press scale. */
-.fab:active {
-  transform: translateX(var(--fab-x)) scale(.96);
 }
 
 .bottom-nav-item:active {
