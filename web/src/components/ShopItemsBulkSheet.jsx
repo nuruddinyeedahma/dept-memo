@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { adminApi as api } from '../adminApi.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 import Loader from './Loader.jsx';
 
 export default function ShopItemsBulkSheet({ shopId, shopName, onClose, onSaved }) {
   useLockBodyScroll();
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(onClose);
   const [items, setItems] = useState(null);
   const [selected, setSelected] = useState(new Set());
   const [search, setSearch] = useState('');
@@ -61,8 +63,8 @@ export default function ShopItemsBulkSheet({ shopId, shopName, onClose, onSaved 
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
+      <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" {...handleProps} />
         <div>
           <div className="sheet-title">เลือกสินค้า · {shopName}</div>
           <div style={{ fontSize: 13, color: 'var(--muted-soft)', marginTop: 4 }}>

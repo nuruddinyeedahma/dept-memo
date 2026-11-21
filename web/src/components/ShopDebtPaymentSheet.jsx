@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { shopApi } from '../shopApi.js';
 import { formatMoney, formatDateTimeThai } from '../lib/format.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 import Loader from './Loader.jsx';
 import SuccessCheck from './SuccessCheck.jsx';
 
 export default function ShopDebtPaymentSheet({ customerName, onClose, onChanged }) {
   useLockBodyScroll();
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(onClose);
   const [data, setData] = useState(null);
   const [selected, setSelected] = useState(new Set());
   const [busy, setBusy] = useState(false);
@@ -79,8 +81,8 @@ export default function ShopDebtPaymentSheet({ customerName, onClose, onChanged 
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
+      <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" {...handleProps} />
         <div>
           <div className="sheet-title">รับชำระหนี้ · {customerName}</div>
           <div style={{ fontSize: 13, color: 'var(--muted-soft)', marginTop: 4 }}>

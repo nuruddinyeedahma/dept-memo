@@ -4,6 +4,7 @@ import { shopApi } from '../shopApi.js';
 import { formatMoney } from '../lib/format.js';
 import Loader from '../components/Loader.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 
 // Real clips (trimmed to cut the dead air at both ends - freesound.org, community
 // license), preloaded once so playback starts the instant they're triggered.
@@ -48,6 +49,7 @@ export default function ShopSellPage() {
   const [checkoutVisible, setCheckoutVisible] = useState(false);
   const checkoutRef = useRef(null);
   useLockBodyScroll(showCustomerPicker || showAddItem);
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(() => setShowCustomerPicker(false));
 
   function loadItems() {
     setLoading(true);
@@ -433,8 +435,8 @@ export default function ShopSellPage() {
 
       {showCustomerPicker && (
         <div className="sheet-backdrop" onClick={() => setShowCustomerPicker(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-handle" />
+          <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" {...handleProps} />
             <div className="sheet-title">เลือกลูกค้า</div>
             <div className="search-box">
               <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
