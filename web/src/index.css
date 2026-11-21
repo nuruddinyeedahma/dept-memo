@@ -1827,3 +1827,12 @@ select {
     transition-duration: .001ms !important;
   }
 }
+
+/* iOS Safari auto-zooms the page when a focused field's font-size is under
+   16px. Force 16px on touch devices (keeps pinch-zoom, unlike
+   maximum-scale=1); !important because field sizes are set by many classes. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
