@@ -1833,3 +1833,107 @@ select {
     font-size: 16px !important;
   }
 }
+
+/* ---------- Calculator mode + assign-later ---------- */
+.calc { display: flex; flex-direction: column; gap: 10px; }
+.calc-display {
+  background: var(--dark);
+  border-radius: 20px;
+  padding: 14px 18px;
+  text-align: right;
+  color: #F7F1E4;
+}
+.calc-expression {
+  font-size: 14px;
+  color: var(--gold-soft);
+  min-height: 21px;
+  max-height: 63px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column-reverse; /* keeps the newest amount in view */
+}
+.calc-total { font-size: 32px; font-weight: 600; }
+.calc-lines { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.calc-line { background: var(--dark-chip); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-key {
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream-panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* fast repeat taps must not double-tap zoom */
+  transition: transform .08s ease, background-color .08s ease;
+}
+.calc-key:active { transform: scale(.94); background: var(--gold-badge-bg); }
+.calc-key.plus {
+  grid-column: 4;
+  grid-row: 3 / span 2;
+  height: auto;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #FFF8EA;
+  font-size: 30px;
+}
+.calc-key.plus:active { background: var(--gold-dark); }
+.calc-key.zero { grid-column: span 2; }
+
+.pending-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-badge-bg);
+  color: var(--gold-badge-text);
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  animation: badge-in .3s ease;
+}
+.history-entry-title .pending-badge:first-child,
+.assign-card .paid-badge { margin-left: 0; }
+.pending-notice {
+  background: var(--gold-badge-bg);
+  color: var(--gold-badge-text);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.menu-card.pending-card { border: 2px solid var(--gold); background: var(--gold-badge-bg); }
+
+.assign-card {
+  background: var(--cream-panel);
+  border: 1px solid var(--cream-border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.assign-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.assign-line:active { transform: scale(.96); opacity: .8; }
+.assign-done-row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--ink-soft); }

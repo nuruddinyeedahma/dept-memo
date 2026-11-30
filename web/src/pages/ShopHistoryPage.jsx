@@ -54,6 +54,7 @@ function SaleEntry({ sale, onSelect }) {
               ) : (
                 <span className="paid-badge">ชำระแล้ว</span>
               ))}
+            {sale.items.some((e) => e.unassigned) && <span className="pending-badge">รอระบุสินค้า</span>}
           </div>
           <div className="history-entry-date">
             {formatDateTimeThai(sale.createdAt)}
@@ -108,6 +109,15 @@ export default function ShopHistoryPage() {
 
   const dayTotal = daySales.reduce((sum, s) => sum + s.total, 0);
   const dayOwed = daySales.reduce((sum, s) => sum + (!s.paymentId ? s.customerOwed : 0), 0);
+
+  // Redoing starts from the typed amounts again.
+  async function goAssign(sale) {
+    if (!sale.items.some((e) => e.unassigned)) {
+      if (!window.confirm('ล้างสินค้าที่ระบุไว้ของบิลนี้ แล้วระบุใหม่?')) return;
+      await shopApi.resetSaleAssign(sale._id);
+    }
+    navigate(`/shop/assign?sale=${sale._id}`);
+  }
 
   function jumpToToday() {
     const todayKey = currentMonthKey();
@@ -269,6 +279,12 @@ export default function ShopHistoryPage() {
             )}
 
             {selectedSale.note && <div className="history-entry-note">{selectedSale.note}</div>}
+
+            {selectedSale.calcLines?.length > 0 && (
+              <button className="btn btn-outline-gold" onClick={() => goAssign(selectedSale)}>
+                {selectedSale.items.some((e) => e.unassigned) ? 'ระบุสินค้า' : 'ระบุสินค้าใหม่'}
+              </button>
+            )}
 
             <div className="modal-actions">
               <button className="btn btn-dark" style={{ flex: 1 }} onClick={() => setSelectedSale(null)}>

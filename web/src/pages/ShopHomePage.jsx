@@ -1,10 +1,22 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { shopApi } from '../shopApi.js';
+import { formatMoney } from '../lib/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import ShopNav from '../components/ShopNav.jsx';
 
 export default function ShopHomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [pending, setPending] = useState([]);
+
+  useEffect(() => {
+    shopApi.getUnassignedSales().then(setPending).catch(() => {});
+  }, []);
+
+  const pendingAmount = pending
+    .flatMap((s) => s.items)
+    .reduce((sum, e) => sum + (e.unassigned ? e.unitPrice * e.quantity : 0), 0);
 
   return (
     <div className="app">
@@ -13,6 +25,17 @@ export default function ShopHomePage() {
       </div>
 
       <div className="section-pad menu-card-list">
+        {pending.length > 0 && (
+          <button className="menu-card pending-card" onClick={() => navigate('/shop/assign')}>
+            <span className="menu-card-icon">!</span>
+            <span className="menu-card-body">
+              <span className="menu-card-title">ยังไม่ระบุสินค้า {pending.length} บิล</span>
+              <span className="menu-card-sub">ค้างระบุรวม {formatMoney(pendingAmount)} บาท แตะเพื่อทำต่อ</span>
+            </span>
+            <span className="menu-card-arrow">›</span>
+          </button>
+        )}
+
         <button className="menu-card" onClick={() => navigate('/shop/sell')}>
           <span className="menu-card-icon">+</span>
           <span className="menu-card-body">

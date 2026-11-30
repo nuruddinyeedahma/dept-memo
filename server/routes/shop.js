@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import Item from '../models/Item.js';
 import ShopSale from '../models/ShopSale.js';
 import ShopDebtPayment from '../models/ShopDebtPayment.js';
 import { requireAuth, requireRole } from '../lib/auth.js';
+import { assignOne, resetCalc, unassignedEntry } from '../lib/assign.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('shop'));
@@ -13,6 +15,11 @@ function myShopId(req, res) {
     return null;
   }
   return req.user.shopId;
+}
+
+function priceForShop(item, shopId) {
+  const override = item.priceOverrides.find((o) => String(o.shopId) === String(shopId));
+  return override ? override.price : item.defaultPrice;
 }
 
 // Item catalog scoped to this shop-role user's shop (the one piece shared with the customer system).
@@ -95,13 +102,26 @@ router.post('/sales', async (req, res) => {
   const received = Number(amountReceived);
   if (!Number.isFinite(received) || received < 0) return res.status(400).json({ error: 'invalid amountReceived' });
 
-  const cleanItems = items.map((i) => ({
-    itemId: i.itemId || null,
-    itemName: String(i.itemName),
-    unitPrice: Number(i.unitPrice),
-    quantity: Number(i.quantity),
-  }));
-  if (cleanItems.some((i) => !i.itemName || !Number.isFinite(i.unitPrice) || !Number.isInteger(i.quantity) || i.quantity <= 0)) {
+  const cleanItems = items.map((i) =>
+    i.unassigned
+      ? unassignedEntry(Number(i.unitPrice), Number(i.quantity))
+      : {
+          itemId: i.itemId || null,
+          itemName: String(i.itemName),
+          unitPrice: Number(i.unitPrice),
+          quantity: Number(i.quantity),
+        }
+  );
+  if (
+    cleanItems.some(
+      (i) =>
+        !i.itemName ||
+        !Number.isFinite(i.unitPrice) ||
+        (i.unassigned && i.unitPrice <= 0) ||
+        !Number.isInteger(i.quantity) ||
+        i.quantity <= 0
+    )
+  ) {
     return res.status(400).json({ error: 'invalid item in items' });
   }
 
@@ -140,6 +160,7 @@ router.post('/sales', async (req, res) => {
     shopId,
     createdBy: req.user.id,
     items: cleanItems,
+    calcLines: cleanItems.filter((i) => i.unassigned).map((i) => ({ unitPrice: i.unitPrice, quantity: i.quantity })),
     total,
     amountReceived: received,
     change,
@@ -192,9 +213,58 @@ async function withPaymentKind(sales) {
   });
 }
 
+async function findMySale(req, res, shopId) {
+  const sale = mongoose.isValidObjectId(req.params.id) ? await ShopSale.findOne({ _id: req.params.id, shopId }) : null;
+  if (!sale) res.status(404).json({ error: 'sale not found' });
+  return sale;
+}
+
+// Names one unit of an unassigned calculator amount. Only `items` changes -
+// total, change and debt stay exactly as recorded at sale time.
+router.post('/sales/:id/assign', async (req, res) => {
+  const shopId = myShopId(req, res);
+  if (!shopId) return;
+  const sale = await findMySale(req, res, shopId);
+  if (!sale) return;
+  const { itemId, amount } = req.body ?? {};
+  const item = mongoose.isValidObjectId(itemId)
+    ? await Item.findOne({ _id: itemId, active: true, $or: [{ shopIds: { $size: 0 } }, { shopIds: shopId }] })
+    : null;
+  if (!item) return res.status(404).json({ error: 'item not found' });
+
+  const next = assignOne(
+    sale.items.map((e) => e.toObject()),
+    Number(amount),
+    { id: item._id, name: item.name, price: priceForShop(item, shopId) }
+  );
+  if (!next) return res.status(400).json({ error: 'cannot assign this item to that amount' });
+  sale.items = next;
+  await sale.save();
+  res.json(sale);
+});
+
+router.delete('/sales/:id/assign', async (req, res) => {
+  const shopId = myShopId(req, res);
+  if (!shopId) return;
+  const sale = await findMySale(req, res, shopId);
+  if (!sale) return;
+  if (!sale.calcLines?.length) return res.status(400).json({ error: 'not a calculator sale' });
+  sale.items = resetCalc(
+    sale.items.map((e) => e.toObject()),
+    sale.calcLines
+  );
+  await sale.save();
+  res.json(sale);
+});
+
 router.get('/sales', async (req, res) => {
   const shopId = myShopId(req, res);
   if (!shopId) return;
+  // Pending ones span every month, so they get their own filter with no limit.
+  if (req.query.unassigned) {
+    const sales = await ShopSale.find({ shopId, 'items.unassigned': true }).sort({ createdAt: -1 });
+    return res.json(sales);
+  }
   if (req.query.month) {
     const { start, end } = monthRange(req.query.month);
     const sales = await ShopSale.find({ shopId, createdAt: { $gte: start, $lt: end } }).sort({ createdAt: -1 });

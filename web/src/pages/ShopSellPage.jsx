@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { shopApi } from '../shopApi.js';
 import { formatMoney } from '../lib/format.js';
 import Loader from '../components/Loader.jsx';
+import CalcPad, { groupAmounts } from '../components/CalcPad.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import useSheetDrag from '../hooks/useSheetDrag.js';
 
@@ -29,6 +30,8 @@ export default function ShopSellPage() {
   const [items, setItems] = useState([]);
   const [existingDebts, setExistingDebts] = useState([]);
   const [cart, setCart] = useState(new Map());
+  const [mode, setMode] = useState('items');
+  const [calc, setCalc] = useState({ amounts: [], input: '' });
   const [amountReceived, setAmountReceived] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [showChangeOverride, setShowChangeOverride] = useState(false);
@@ -96,7 +99,12 @@ export default function ShopSellPage() {
     });
   }
 
-  const cartEntries = useMemo(() => [...cart.values()], [cart]);
+  // A half-typed amount counts too, so a forgotten last "+" never drops money.
+  const calcEntries = useMemo(() => {
+    const typed = Number(calc.input) > 0 ? [...calc.amounts, Number(calc.input)] : calc.amounts;
+    return groupAmounts(typed).map((l) => ({ ...l, unassigned: true, itemName: 'ยังไม่ระบุสินค้า' }));
+  }, [calc]);
+  const cartEntries = useMemo(() => [...cart.values(), ...calcEntries], [cart, calcEntries]);
   const cartQty = useMemo(() => cartEntries.reduce((s, e) => s + e.quantity, 0), [cartEntries]);
   const total = useMemo(() => cartEntries.reduce((s, e) => s + e.unitPrice * e.quantity, 0), [cartEntries]);
 
@@ -155,14 +163,20 @@ export default function ShopSellPage() {
     }
     setBusy(true);
     try {
-      await shopApi.createSale({
+      const sale = await shopApi.createSale({
         items: cartEntries,
         amountReceived: received,
         customerName: customerName.trim() || undefined,
         changeOverride: changeDiffers ? Number(changeOverrideValue) : undefined,
       });
-      setLastSaved({ total: combinedTotal, change: effectiveChange, owed: customerOwed });
+      setLastSaved({
+        total: combinedTotal,
+        change: effectiveChange,
+        owed: customerOwed,
+        unassignedSaleId: calcEntries.length > 0 ? sale._id : null,
+      });
       setCart(new Map());
+      setCalc({ amounts: [], input: '' });
       setAmountReceived('');
       setCustomerName('');
       setCustomerSearch('');
@@ -226,7 +240,40 @@ export default function ShopSellPage() {
           </div>
         )}
 
-        {loading ? (
+        <div className="chip-row">
+          <button className={`chip ${mode === 'items' ? 'active' : ''}`} onClick={() => setMode('items')}>
+            เลือกสินค้า
+          </button>
+          <button className={`chip ${mode === 'calc' ? 'active' : ''}`} onClick={() => setMode('calc')}>
+            เครื่องคิดเลข
+          </button>
+        </div>
+
+        {mode === 'calc' ? (
+          <>
+            <CalcPad
+              amounts={calc.amounts}
+              input={calc.input}
+              total={total}
+              onChange={(amounts, input) => {
+                setError('');
+                setCalc({ amounts, input });
+              }}
+            />
+            {cart.size > 0 && (
+              <div className="hint-text">ยอดรวมนี้รวมสินค้าที่เลือกไว้ {formatMoney(total - calcEntries.reduce((s, e) => s + e.unitPrice * e.quantity, 0))} บาทแล้ว</div>
+            )}
+            {cartEntries.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-outline-gold"
+                onClick={() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                คิดเงิน ›
+              </button>
+            )}
+          </>
+        ) : loading ? (
           <Loader />
         ) : (
           <>
@@ -375,7 +422,7 @@ export default function ShopSellPage() {
         </button>
       </div>
 
-      {cartEntries.length > 0 && !checkoutVisible && (
+      {mode === 'items' && cartEntries.length > 0 && !checkoutVisible && (
         <div className="cart-bar">
           <div>
             <div className="cart-label">ยอดขาย · {cartQty} ชิ้น</div>
@@ -423,6 +470,17 @@ export default function ShopSellPage() {
                   {formatMoney(lastSaved.owed)} บาท
                 </span>
               </div>
+            )}
+            {lastSaved.unassignedSaleId && (
+              <>
+                <div className="pending-notice">บิลนี้ยังไม่ได้ระบุสินค้า</div>
+                <button
+                  className="btn btn-outline-gold"
+                  onClick={() => navigate(`/shop/assign?sale=${lastSaved.unassignedSaleId}`)}
+                >
+                  ระบุสินค้าตอนนี้
+                </button>
+              </>
             )}
             <div className="modal-actions">
               <button className="btn btn-dark" style={{ flex: 1 }} onClick={() => navigate('/shop')}>
