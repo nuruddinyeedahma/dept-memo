@@ -1588,8 +1588,27 @@ a:hover {
   border-radius: 14px;
 }
 
+/* Page loading: blurs the page behind an animated logo. The 120ms delay keeps fast loads from flashing. */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(247, 242, 231, .4);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: backdrop-fade-in .15s ease .12s both;
+}
+.logo-wave { font-size: 30px; font-weight: 700; color: var(--gold); }
+.logo-wave > span { display: inline-block; animation: logo-wave 1.2s ease-in-out infinite; }
+@keyframes logo-wave {
+  0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+  30% { transform: translateY(-.2em); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .loader-dots .dot, .skeleton { animation: none; }
+  .loader-dots .dot, .skeleton, .logo-wave > span { animation: none; }
 }
 
 .modal-backdrop {
