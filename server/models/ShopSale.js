@@ -6,6 +6,10 @@ const saleEntrySchema = new mongoose.Schema(
     itemName: { type: String, required: true },
     unitPrice: { type: Number, required: true },
     quantity: { type: Number, required: true },
+    // Calculator mode: `unassigned` = amount with no item named yet,
+    // `fromCalc` = an item named afterwards (so it can be reset).
+    unassigned: { type: Boolean, default: false },
+    fromCalc: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -16,6 +20,8 @@ const shopSaleSchema = new mongoose.Schema({
   shopId: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   items: [saleEntrySchema],
+  // What was originally typed on the calculator, kept so assigning can be redone.
+  calcLines: [{ _id: false, unitPrice: Number, quantity: Number }],
   total: { type: Number, required: true },
   amountReceived: { type: Number, required: true },
   change: { type: Number, required: true },

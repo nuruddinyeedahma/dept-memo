@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { adminApi as api } from '../adminApi.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 
 export default function ItemSheet({ item, shops, categories, onClose, onSaved, onDeleted }) {
   useLockBodyScroll();
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(onClose);
   const [name, setName] = useState(item.name);
   const [price, setPrice] = useState(String(item.defaultPrice));
   const [category, setCategory] = useState(item.category ?? '');
@@ -56,8 +58,8 @@ export default function ItemSheet({ item, shops, categories, onClose, onSaved, o
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
+      <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" {...handleProps} />
         <div className="sheet-title">แก้ไขสินค้า</div>
 
         <div className="field-group">

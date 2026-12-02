@@ -16,7 +16,6 @@ export default function BillEditPage() {
   const [error, setError] = useState('');
   const [activeChip, setActiveChip] = useState('all');
   const [sortBy, setSortBy] = useState('name');
-  const [showSearch, setShowSearch] = useState(false);
   const [search, setSearch] = useState('');
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItem, setNewItem] = useState({ name: '', price: '', category: '' });
@@ -157,36 +156,21 @@ export default function BillEditPage() {
             </button>
           ))}
         </div>
-        <div className="sort-row">
-          {!search && (
-            <>
-              <span className="sort-label">เรียงตาม</span>
-              <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
-                ชื่อ ก-ฮ
-              </button>
-              <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
-                ราคา
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="icon-btn-light"
-            style={{ marginLeft: 'auto' }}
-            onClick={() => {
-              setShowSearch((s) => !s);
-              setSearch('');
-            }}
-          >
-            ⌕
-          </button>
-        </div>
-        {showSearch && (
-          <div className="search-box" style={{ marginTop: 10 }}>
-            <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-            <input autoFocus placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {!search && (
+          <div className="sort-row">
+            <span className="sort-label">เรียงตาม</span>
+            <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
+              ชื่อ ก-ฮ
+            </button>
+            <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
+              ราคา
+            </button>
           </div>
         )}
+        <div className="search-box" style={{ marginTop: 10 }}>
+          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
+          <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
 
         <div className="item-grid" style={{ marginTop: 12 }}>
           {visibleItems.map((item) => {

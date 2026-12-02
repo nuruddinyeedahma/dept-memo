@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { shopApi } from '../shopApi.js';
 import { formatMoney } from '../lib/format.js';
 import Loader from '../components/Loader.jsx';
+import CalcPad, { groupAmounts } from '../components/CalcPad.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 
 // Real clips (trimmed to cut the dead air at both ends - freesound.org, community
 // license), preloaded once so playback starts the instant they're triggered.
@@ -28,6 +30,8 @@ export default function ShopSellPage() {
   const [items, setItems] = useState([]);
   const [existingDebts, setExistingDebts] = useState([]);
   const [cart, setCart] = useState(new Map());
+  const [mode, setMode] = useState('items');
+  const [calc, setCalc] = useState({ amounts: [], input: '' });
   const [amountReceived, setAmountReceived] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [showChangeOverride, setShowChangeOverride] = useState(false);
@@ -39,7 +43,6 @@ export default function ShopSellPage() {
   const [lastSaved, setLastSaved] = useState(null);
   const [activeChip, setActiveChip] = useState('all');
   const [sortBy, setSortBy] = useState('name');
-  const [showSearch, setShowSearch] = useState(false);
   const [search, setSearch] = useState('');
   const [showCustomerPicker, setShowCustomerPicker] = useState(false);
   const [customerSearch, setCustomerSearch] = useState('');
@@ -49,6 +52,7 @@ export default function ShopSellPage() {
   const [checkoutVisible, setCheckoutVisible] = useState(false);
   const checkoutRef = useRef(null);
   useLockBodyScroll(showCustomerPicker || showAddItem);
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(() => setShowCustomerPicker(false));
 
   function loadItems() {
     setLoading(true);
@@ -95,7 +99,12 @@ export default function ShopSellPage() {
     });
   }
 
-  const cartEntries = useMemo(() => [...cart.values()], [cart]);
+  // A half-typed amount counts too, so a forgotten last "+" never drops money.
+  const calcEntries = useMemo(() => {
+    const typed = Number(calc.input) > 0 ? [...calc.amounts, Number(calc.input)] : calc.amounts;
+    return groupAmounts(typed).map((l) => ({ ...l, unassigned: true, itemName: 'ยังไม่ระบุสินค้า' }));
+  }, [calc]);
+  const cartEntries = useMemo(() => [...cart.values(), ...calcEntries], [cart, calcEntries]);
   const cartQty = useMemo(() => cartEntries.reduce((s, e) => s + e.quantity, 0), [cartEntries]);
   const total = useMemo(() => cartEntries.reduce((s, e) => s + e.unitPrice * e.quantity, 0), [cartEntries]);
 
@@ -154,14 +163,20 @@ export default function ShopSellPage() {
     }
     setBusy(true);
     try {
-      await shopApi.createSale({
+      const sale = await shopApi.createSale({
         items: cartEntries,
         amountReceived: received,
         customerName: customerName.trim() || undefined,
         changeOverride: changeDiffers ? Number(changeOverrideValue) : undefined,
       });
-      setLastSaved({ total: combinedTotal, change: effectiveChange, owed: customerOwed });
+      setLastSaved({
+        total: combinedTotal,
+        change: effectiveChange,
+        owed: customerOwed,
+        unassignedSaleId: calcEntries.length > 0 ? sale._id : null,
+      });
       setCart(new Map());
+      setCalc({ amounts: [], input: '' });
       setAmountReceived('');
       setCustomerName('');
       setCustomerSearch('');
@@ -225,7 +240,40 @@ export default function ShopSellPage() {
           </div>
         )}
 
-        {loading ? (
+        <div className="chip-row">
+          <button className={`chip ${mode === 'items' ? 'active' : ''}`} onClick={() => setMode('items')}>
+            เลือกสินค้า
+          </button>
+          <button className={`chip ${mode === 'calc' ? 'active' : ''}`} onClick={() => setMode('calc')}>
+            เครื่องคิดเลข
+          </button>
+        </div>
+
+        {mode === 'calc' ? (
+          <>
+            <CalcPad
+              amounts={calc.amounts}
+              input={calc.input}
+              total={total}
+              onChange={(amounts, input) => {
+                setError('');
+                setCalc({ amounts, input });
+              }}
+            />
+            {cart.size > 0 && (
+              <div className="hint-text">ยอดรวมนี้รวมสินค้าที่เลือกไว้ {formatMoney(total - calcEntries.reduce((s, e) => s + e.unitPrice * e.quantity, 0))} บาทแล้ว</div>
+            )}
+            {cartEntries.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-outline-gold"
+                onClick={() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                คิดเงิน ›
+              </button>
+            )}
+          </>
+        ) : loading ? (
           <Loader />
         ) : (
           <>
@@ -239,36 +287,21 @@ export default function ShopSellPage() {
                 </button>
               ))}
             </div>
-            <div className="sort-row">
-              {!search && (
-                <>
-                  <span className="sort-label">เรียงตาม</span>
-                  <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
-                    ชื่อ ก-ฮ
-                  </button>
-                  <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
-                    ราคา
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                className="icon-btn-light"
-                style={{ marginLeft: 'auto' }}
-                onClick={() => {
-                  setShowSearch((s) => !s);
-                  setSearch('');
-                }}
-              >
-                ⌕
-              </button>
-            </div>
-            {showSearch && (
-              <div className="search-box" style={{ marginTop: 10 }}>
-                <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-                <input autoFocus placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {!search && (
+              <div className="sort-row">
+                <span className="sort-label">เรียงตาม</span>
+                <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => setSortBy('name')}>
+                  ชื่อ ก-ฮ
+                </button>
+                <button className={`sort-btn ${sortBy === 'price' ? 'active' : ''}`} onClick={() => setSortBy('price')}>
+                  ราคา
+                </button>
               </div>
             )}
+            <div className="search-box" style={{ marginTop: 10 }}>
+              <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
+              <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
 
             <div className="item-grid">
               {visibleItems.map((item) => {
@@ -389,7 +422,7 @@ export default function ShopSellPage() {
         </button>
       </div>
 
-      {cartEntries.length > 0 && !checkoutVisible && (
+      {mode === 'items' && cartEntries.length > 0 && !checkoutVisible && (
         <div className="cart-bar">
           <div>
             <div className="cart-label">ยอดขาย · {cartQty} ชิ้น</div>
@@ -438,6 +471,17 @@ export default function ShopSellPage() {
                 </span>
               </div>
             )}
+            {lastSaved.unassignedSaleId && (
+              <>
+                <div className="pending-notice">บิลนี้ยังไม่ได้ระบุสินค้า</div>
+                <button
+                  className="btn btn-outline-gold"
+                  onClick={() => navigate(`/shop/assign?sale=${lastSaved.unassignedSaleId}`)}
+                >
+                  ระบุสินค้าตอนนี้
+                </button>
+              </>
+            )}
             <div className="modal-actions">
               <button className="btn btn-dark" style={{ flex: 1 }} onClick={() => navigate('/shop')}>
                 รับทราบ
@@ -449,8 +493,8 @@ export default function ShopSellPage() {
 
       {showCustomerPicker && (
         <div className="sheet-backdrop" onClick={() => setShowCustomerPicker(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-handle" />
+          <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" {...handleProps} />
             <div className="sheet-title">เลือกลูกค้า</div>
             <div className="search-box">
               <span style={{ color: 'var(--muted-faint)' }}>⌕</span>

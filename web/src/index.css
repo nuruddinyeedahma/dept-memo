@@ -75,18 +75,12 @@ a:hover {
     max-width: 720px;
     box-shadow: 0 0 60px rgba(0, 0, 0, .18);
   }
-  .fab {
-    --fab-x: 310px;
-  }
 }
 
 /* iPad landscape and larger tablets. */
 @media (min-width: 1024px) {
   .app {
     max-width: 860px;
-  }
-  .fab {
-    --fab-x: 380px;
   }
 }
 
@@ -464,9 +458,11 @@ a:hover {
 
 .fab {
   position: fixed;
-  right: 50%;
-  --fab-x: 190px;
-  transform: translateX(var(--fab-x));
+  /* Same 20px edge margin as .section-pad, measured in from .app's actual
+     right edge - min() collapses to 20px flat once the viewport is narrower
+     than --app-max-w, so .app fills the screen edge-to-edge. */
+  --app-max-w: 480px;
+  right: calc(50vw - min(var(--app-max-w), 100vw) / 2 + 20px);
   bottom: 90px;
   display: flex;
   align-items: center;
@@ -482,17 +478,22 @@ a:hover {
   box-shadow: 0 10px 22px rgba(60, 40, 10, .35);
 }
 
-@media (max-width: 520px) {
+/* Mirrors .app's own width breakpoints above, so .fab tracks whatever edge
+   .app actually has at each size instead of drifting out of sync with it. */
+@media (min-width: 768px) {
   .fab {
-    right: 20px;
-    --fab-x: 0px;
+    --app-max-w: 720px;
+  }
+}
+@media (min-width: 1024px) {
+  .fab {
+    --app-max-w: 860px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .fab {
     right: 20px;
-    --fab-x: 0px;
   }
 }
 
@@ -749,6 +750,9 @@ a:hover {
   height: 30px;
   border-radius: 8px;
   border: 1px dashed var(--dashed-border);
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
   color: var(--muted-faint);
   font-size: 17px;
   display: flex;
@@ -1584,8 +1588,27 @@ a:hover {
   border-radius: 14px;
 }
 
+/* Page loading: blurs the page behind an animated logo. The 120ms delay keeps fast loads from flashing. */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(247, 242, 231, .4);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: backdrop-fade-in .15s ease .12s both;
+}
+.logo-wave { font-size: 30px; font-weight: 700; color: var(--gold); }
+.logo-wave > span { display: inline-block; animation: logo-wave 1.2s ease-in-out infinite; }
+@keyframes logo-wave {
+  0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+  30% { transform: translateY(-.2em); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .loader-dots .dot, .skeleton { animation: none; }
+  .loader-dots .dot, .skeleton, .logo-wave > span { animation: none; }
 }
 
 .modal-backdrop {
@@ -1691,13 +1714,6 @@ select {
 .pay-section-header button:active {
   transform: scale(.96);
   opacity: .8;
-}
-
-/* .fab is offset with a translateX (desktop/tablet) that the shared :active
-   rule above would otherwise clobber, snapping it to viewport center on
-   press. Recompose the same offset with the press scale. */
-.fab:active {
-  transform: translateX(var(--fab-x)) scale(.96);
 }
 
 .bottom-nav-item:active {
@@ -1827,3 +1843,116 @@ select {
     transition-duration: .001ms !important;
   }
 }
+
+/* iOS Safari auto-zooms the page when a focused field's font-size is under
+   16px. Force 16px on touch devices (keeps pinch-zoom, unlike
+   maximum-scale=1); !important because field sizes are set by many classes. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ---------- Calculator mode + assign-later ---------- */
+.calc { display: flex; flex-direction: column; gap: 10px; }
+.calc-display {
+  background: var(--dark);
+  border-radius: 20px;
+  padding: 14px 18px;
+  text-align: right;
+  color: #F7F1E4;
+}
+.calc-expression {
+  font-size: 14px;
+  color: var(--gold-soft);
+  min-height: 21px;
+  max-height: 63px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column-reverse; /* keeps the newest amount in view */
+}
+.calc-total { font-size: 32px; font-weight: 600; }
+.calc-lines { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.calc-line { background: var(--dark-chip); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-key {
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid var(--cream-border);
+  background: var(--cream-panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* fast repeat taps must not double-tap zoom */
+  transition: transform .08s ease, background-color .08s ease;
+}
+.calc-key:active { transform: scale(.94); background: var(--gold-badge-bg); }
+.calc-key.plus {
+  grid-column: 4;
+  grid-row: 3 / span 2;
+  height: auto;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #FFF8EA;
+  font-size: 30px;
+}
+.calc-key.plus:active { background: var(--gold-dark); }
+.calc-key.zero { grid-column: span 2; }
+
+.pending-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-badge-bg);
+  color: var(--gold-badge-text);
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  animation: badge-in .3s ease;
+}
+.history-entry-title .pending-badge:first-child,
+.assign-card .paid-badge { margin-left: 0; }
+.pending-notice {
+  background: var(--gold-badge-bg);
+  color: var(--gold-badge-text);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.menu-card.pending-card { border: 2px solid var(--gold); background: var(--gold-badge-bg); }
+
+.assign-card {
+  background: var(--cream-panel);
+  border: 1px solid var(--cream-border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.assign-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s ease, opacity .12s ease;
+}
+.assign-line:active { transform: scale(.96); opacity: .8; }
+.assign-done-row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--ink-soft); }

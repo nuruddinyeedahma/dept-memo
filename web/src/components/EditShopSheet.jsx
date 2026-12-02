@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { api as customerApi } from '../api.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import useSheetDrag from '../hooks/useSheetDrag.js';
 
 export default function EditShopSheet({ shop, onClose, onSaved, onDeleted, api = customerApi }) {
   useLockBodyScroll();
+  const { sheetRef, sheetStyle, handleProps } = useSheetDrag(onClose);
   const [name, setName] = useState(shop.name);
   const [phone, setPhone] = useState(shop.phone ?? '');
   const [note, setNote] = useState(shop.note ?? '');
@@ -42,8 +44,8 @@ export default function EditShopSheet({ shop, onClose, onSaved, onDeleted, api =
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
+      <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" {...handleProps} />
         <div className="sheet-title">จัดการร้าน</div>
 
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
