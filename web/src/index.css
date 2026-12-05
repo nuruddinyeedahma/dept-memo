@@ -1588,7 +1588,7 @@ a:hover {
   border-radius: 14px;
 }
 
-/* Page loading: blurs the page behind an animated logo. The 120ms delay keeps fast loads from flashing. */
+/* Page loading: blurs the page behind an animated logo. NavOverlay toggles .is-on; opacity fades the blur in and out together. */
 .nav-overlay {
   position: fixed;
   inset: 0;
@@ -1598,8 +1598,11 @@ a:hover {
   background: rgba(247, 242, 231, .4);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  animation: backdrop-fade-in .15s ease .12s both;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
 }
+.nav-overlay.is-on { opacity: 1; pointer-events: auto; }
 .logo-wave { font-size: 30px; font-weight: 700; color: var(--gold); }
 .logo-wave > span { display: inline-block; animation: logo-wave 1.2s ease-in-out infinite; }
 @keyframes logo-wave {
