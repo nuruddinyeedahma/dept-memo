@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatMoney } from '../lib/format.js';
 import { pickedFirst } from '../lib/pickedFirst.js';
+import ItemSearchRow from './ItemSearchRow.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 
 export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
@@ -84,6 +85,12 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
     }
   }
 
+  function openAddItem() {
+    // Typed a name that isn't in the list? Carry it into the form.
+    setNewItem((n) => ({ ...n, name: search.trim() || n.name }));
+    setShowAddItem(true);
+  }
+
   async function handleAddItem(e) {
     e.preventDefault();
     setError('');
@@ -144,17 +151,10 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
             </button>
           </div>
         )}
-        <div className="search-box" style={{ marginTop: 10 }}>
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input
-            placeholder="ค้นหาสินค้า"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
       </div>
 
       <div className="section-pad" style={{ paddingTop: 12 }}>
+        <ItemSearchRow search={search} onSearch={setSearch} noMatch={visibleItems.length === 0} onAdd={openAddItem} />
         <div className="item-grid">
           {tiles.map((item) => {
             if (!item) return <hr key="divider" className="picked-divider" />;
@@ -183,10 +183,6 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
               </div>
             );
           })}
-          <button className="add-item-tile" onClick={() => setShowAddItem(true)}>
-            <span style={{ fontSize: 20 }}>+</span>
-            <span style={{ fontSize: 12, fontWeight: 600 }}>สินค้าใหม่</span>
-          </button>
         </div>
         <div className="hint-text" style={{ marginTop: 10 }}>กดปุ่ม −/+ เพื่อปรับจำนวนได้เลย</div>
         {bill.entries.length > 0 && (

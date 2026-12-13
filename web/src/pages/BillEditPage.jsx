@@ -5,6 +5,7 @@ import { formatMoney } from '../lib/format.js';
 import { pickedFirst } from '../lib/pickedFirst.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
+import ItemSearchRow from '../components/ItemSearchRow.jsx';
 
 export default function BillEditPage() {
   const { id: shopId, billId } = useParams();
@@ -100,6 +101,12 @@ export default function BillEditPage() {
     }
   }
 
+  function openAddItem() {
+    // Typed a name that isn't in the list? Carry it into the form.
+    setNewItem((n) => ({ ...n, name: search.trim() || n.name }));
+    setShowAddItem(true);
+  }
+
   async function handleAddItem(e) {
     e.preventDefault();
     setAddItemError('');
@@ -175,12 +182,9 @@ export default function BillEditPage() {
             </button>
           </div>
         )}
-        <div className="search-box" style={{ marginTop: 10 }}>
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <ItemSearchRow search={search} onSearch={setSearch} noMatch={visibleItems.length === 0} onAdd={openAddItem} />
 
-        <div className="item-grid" style={{ marginTop: 12 }}>
+        <div className="item-grid">
           {tiles.map((item) => {
             if (!item) return <hr key="divider" className="picked-divider" />;
             const qty = cart.get(item.id)?.quantity ?? 0;
@@ -207,10 +211,6 @@ export default function BillEditPage() {
               </div>
             );
           })}
-          <button className="add-item-tile" onClick={() => setShowAddItem(true)}>
-            <span style={{ fontSize: 20 }}>+</span>
-            <span style={{ fontSize: 12, fontWeight: 600 }}>สินค้าใหม่</span>
-          </button>
         </div>
 
         <div className="notes-box">
