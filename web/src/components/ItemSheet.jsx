@@ -60,7 +60,7 @@ export default function ItemSheet({ item, shops, categories, onClose, onSaved, o
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" {...handleProps} />
-        <div className="sheet-title">แก้ไขสินค้า</div>
+        <div className="sheet-title" {...handleProps}>แก้ไขสินค้า</div>
 
         <div className="field-group">
           <div className="field-label">ชื่อสินค้า</div>

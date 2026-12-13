@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-// Makes the handle bar at the top of a bottom sheet actually draggable:
+// Makes the handle bar (and the title) at the top of a bottom sheet draggable:
 // drag down past a threshold to dismiss, otherwise it snaps back.
 export default function useSheetDrag(onClose) {
   const sheetRef = useRef(null);
@@ -22,11 +22,9 @@ export default function useSheetDrag(onClose) {
   const endDrag = useCallback(() => {
     setDragging(false);
     const sheetHeight = sheetRef.current?.offsetHeight ?? 0;
-    setDragY((prev) => {
-      if (prev > Math.min(140, sheetHeight * 0.35)) onClose?.();
-      return 0;
-    });
-  }, [onClose]);
+    setDragY(0);
+    if (dragY > Math.min(140, sheetHeight * 0.35)) onClose?.();
+  }, [dragY, onClose]);
 
   return {
     sheetRef,

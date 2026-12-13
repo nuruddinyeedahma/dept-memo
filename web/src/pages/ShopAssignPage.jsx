@@ -170,7 +170,7 @@ export default function ShopAssignPage() {
         <div className="sheet-backdrop" onClick={() => setPicking(null)}>
           <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" {...handleProps} />
-            <div>
+            <div {...handleProps}>
               <div className="sheet-title">ยอด {formatMoney(picking.amount)} บาท คือสินค้าอะไร</div>
               <div className="history-entry-date">บิลนี้ยังเหลือ {formatMoney(openTotal(pickingSale))} บาท</div>
             </div>
@@ -192,7 +192,7 @@ export default function ShopAssignPage() {
             {choices.length === 0 ? (
               <p className="empty-state">ไม่พบสินค้า</p>
             ) : (
-              <div className="shop-list-panel" style={{ flexShrink: 0 }}>
+              <div className="shop-list-panel">
                 {choices.map((item) => (
                   <button key={item.id} className="shop-row" disabled={busy} onClick={() => pick(item)}>
                     <div>

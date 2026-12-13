@@ -1042,26 +1042,54 @@ a:hover {
   justify-content: center;
   z-index: 60;
 }
+/* Installed iOS app: while the body is scroll-locked, inset:0 stops short of the
+   screen bottom by the status bar height. 100vh is the full screen there; a browser
+   tab must keep inset:0, since its 100vh runs underneath the toolbar. */
+@media (display-mode: standalone) {
+  .sheet-backdrop,
+  .modal-backdrop {
+    bottom: auto;
+    height: 100vh;
+  }
+}
 .sheet {
   position: relative;
   width: 100%;
   max-width: 480px;
   background: var(--cream-panel);
   border-radius: 26px 26px 0 0;
-  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
   box-shadow: 0 -20px 40px rgba(0, 0, 0, .25);
-  max-height: 90vh;
+  /* % of the backdrop (the visible area), so the top never lands under the status bar */
+  max-height: min(90%, calc(100% - env(safe-area-inset-top) - 8px));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
+/* Long content must scroll the sheet, not squash its children (the handle went to 0px). */
+.sheet > * {
+  flex-shrink: 0;
+}
+/* Full-width 40px grab area that stays put while the sheet scrolls; ::before is the visible bar. */
 .sheet-handle {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  margin: 0 -20px -16px;
+  background: var(--cream-panel);
+}
+.sheet-handle::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: calc(50% - 22px);
   width: 44px;
   height: 4px;
   border-radius: 2px;
   background: var(--dashed-border);
-  align-self: center;
 }
 .sheet-title {
   font-family: 'Trirong', serif;
@@ -1639,6 +1667,9 @@ a:hover {
   padding: 20px;
   width: 320px;
   max-width: 90vw;
+  max-height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1786,6 +1817,12 @@ select {
   border-radius: inherit;
   z-index: 30;
   animation: success-overlay-fade .3s ease both;
+}
+/* Inside a scrolled sheet, absolute would scroll away with the content. */
+.sheet > .success-check-overlay {
+  position: fixed;
+  height: 100vh;
+  border-radius: 0;
 }
 @keyframes success-overlay-fade {
   from { opacity: 0; }
