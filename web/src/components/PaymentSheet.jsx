@@ -116,7 +116,7 @@ export default function PaymentSheet({ shopId, shopName, onClose, onChanged }) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" {...handleProps} />
-        <div>
+        <div {...handleProps}>
           <div className="sheet-title">จ่ายหนี้ · {shopName}</div>
           <div style={{ fontSize: 13, color: 'var(--muted-soft)', marginTop: 4 }}>
             เลือกบิลที่ต้องการเคลียร์ จะได้ยอดรวมอัตโนมัติ

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { shopApi } from '../shopApi.js';
 import { formatMoney, formatDateTimeThai, thaiMonthLabel } from '../lib/format.js';
+import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
 
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat('th-TH', { weekday: 'short' });
@@ -86,6 +87,7 @@ export default function ShopHistoryPage() {
   const [mode, setMode] = useState('daily');
   const [selectedDay, setSelectedDay] = useState(() => defaultDayForMonth(currentMonthKey()));
   const [selectedSale, setSelectedSale] = useState(null);
+  useLockBodyScroll(!!selectedSale);
 
   useEffect(() => {
     setSummary(null);

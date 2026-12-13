@@ -46,7 +46,7 @@ export default function EditShopSheet({ shop, onClose, onSaved, onDeleted, api =
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" {...handleProps} />
-        <div className="sheet-title">จัดการร้าน</div>
+        <div className="sheet-title" {...handleProps}>จัดการร้าน</div>
 
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="field-group">

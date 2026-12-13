@@ -83,7 +83,7 @@ export default function ShopDebtPaymentSheet({ customerName, onClose, onChanged 
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" {...handleProps} />
-        <div>
+        <div {...handleProps}>
           <div className="sheet-title">รับชำระหนี้ · {customerName}</div>
           <div style={{ fontSize: 13, color: 'var(--muted-soft)', marginTop: 4 }}>
             เลือกรายการขายที่ลูกค้าจ่ายครั้งนี้ จะได้ยอดรวมอัตโนมัติ

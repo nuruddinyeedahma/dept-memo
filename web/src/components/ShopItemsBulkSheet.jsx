@@ -65,7 +65,7 @@ export default function ShopItemsBulkSheet({ shopId, shopName, onClose, onSaved 
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" {...handleProps} />
-        <div>
+        <div {...handleProps}>
           <div className="sheet-title">เลือกสินค้า · {shopName}</div>
           <div style={{ fontSize: 13, color: 'var(--muted-soft)', marginTop: 4 }}>
             เลือกสินค้าที่ร้านนี้ขาย สินค้าที่ไม่เลือกจะไม่แสดงในหน้าบันทึกหนี้/ราคาของร้านนี้

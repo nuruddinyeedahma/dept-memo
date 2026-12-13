@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatMoney } from '../lib/format.js';
+import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
 
 export default function BillEditPage() {
@@ -18,6 +19,7 @@ export default function BillEditPage() {
   const [sortBy, setSortBy] = useState('name');
   const [search, setSearch] = useState('');
   const [showAddItem, setShowAddItem] = useState(false);
+  useLockBodyScroll(showAddItem);
   const [newItem, setNewItem] = useState({ name: '', price: '', category: '' });
   const [addItemError, setAddItemError] = useState('');
 

@@ -51,7 +51,7 @@ export default function ShopSellPage() {
   const [addItemError, setAddItemError] = useState('');
   const [checkoutVisible, setCheckoutVisible] = useState(false);
   const checkoutRef = useRef(null);
-  useLockBodyScroll(showCustomerPicker || showAddItem);
+  useLockBodyScroll(showCustomerPicker || showAddItem || showSuccessDialog);
   const { sheetRef, sheetStyle, handleProps } = useSheetDrag(() => setShowCustomerPicker(false));
 
   function loadItems() {
@@ -495,7 +495,7 @@ export default function ShopSellPage() {
         <div className="sheet-backdrop" onClick={() => setShowCustomerPicker(false)}>
           <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" {...handleProps} />
-            <div className="sheet-title">เลือกลูกค้า</div>
+            <div className="sheet-title" {...handleProps}>เลือกลูกค้า</div>
             <div className="search-box">
               <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
               <input
