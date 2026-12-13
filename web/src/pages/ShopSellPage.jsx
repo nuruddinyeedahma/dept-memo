@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { shopApi } from '../shopApi.js';
 import { formatMoney } from '../lib/format.js';
 import Loader from '../components/Loader.jsx';
+import ItemSearchRow from '../components/ItemSearchRow.jsx';
 import CalcPad, { groupAmounts } from '../components/CalcPad.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import useSheetDrag from '../hooks/useSheetDrag.js';
@@ -193,6 +194,12 @@ export default function ShopSellPage() {
     }
   }
 
+  function openAddItem() {
+    // Typed a name that isn't in the list? Carry it into the form.
+    setNewItem((n) => ({ ...n, name: search.trim() || n.name }));
+    setShowAddItem(true);
+  }
+
   async function handleAddItem(e) {
     e.preventDefault();
     setAddItemError('');
@@ -298,10 +305,7 @@ export default function ShopSellPage() {
                 </button>
               </div>
             )}
-            <div className="search-box" style={{ marginTop: 10 }}>
-              <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-              <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-            </div>
+            <ItemSearchRow search={search} onSearch={setSearch} noMatch={visibleItems.length === 0} onAdd={openAddItem} />
 
             <div className="item-grid">
               {visibleItems.map((item) => {
@@ -329,10 +333,6 @@ export default function ShopSellPage() {
                   </div>
                 );
               })}
-              <button className="add-item-tile" onClick={() => setShowAddItem(true)}>
-                <span style={{ fontSize: 20 }}>+</span>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>สินค้าใหม่</span>
-              </button>
             </div>
             {cartEntries.length > 0 && <div style={{ height: 'calc(80px + env(safe-area-inset-bottom))' }} />}
           </>

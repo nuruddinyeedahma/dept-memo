@@ -5,7 +5,6 @@
   --cream-border-soft: #EFE6D4;
   --dashed-border: #DCCFB6;
   --dark: #1F1A14;
-  --dark-soft: #2A2621;
   --dark-panel: #332B21;
   --dark-chip: #4A3F30;
   --ink: #241E17;
@@ -30,7 +29,7 @@
 
 body {
   margin: 0;
-  background: var(--dark-soft);
+  background: var(--cream);
   font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--ink);
 }
@@ -73,7 +72,6 @@ a:hover {
 @media (min-width: 768px) {
   .app {
     max-width: 720px;
-    box-shadow: 0 0 60px rgba(0, 0, 0, .18);
   }
 }
 
@@ -260,6 +258,42 @@ a:hover {
 
 .search-box input::placeholder {
   color: var(--muted-faint);
+}
+
+/* Search + "new item", above the item tiles. */
+.item-search-row {
+  display: flex;
+  gap: 8px;
+}
+.item-search-row .search-box {
+  flex: 1;
+  min-width: 0;
+}
+.item-search-row .btn {
+  flex-shrink: 0;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+/* Stays in reach while scrolling, unless the screen is too short to spare the room (phone in landscape). */
+@media (min-height: 501px) {
+  .item-search-row {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 3;
+    margin: 0 -20px;
+    padding: 8px 20px;
+    background: var(--cream);
+  }
+  /* Keep tiles from showing through the status bar above the stuck row. */
+  .app:has(.item-search-row)::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top);
+    background: var(--cream);
+    z-index: 3;
+  }
 }
 
 .chip-row {
@@ -622,6 +656,30 @@ a:hover {
   font-weight: 600;
 }
 
+/* Screen wider than .app: full-bleed bars would look chopped off at its edges,
+   so turn the banner and menu into cards in line with the panels. */
+@media (min-width: 481px) {
+  .dark-header {
+    margin: calc(12px + env(safe-area-inset-top)) 20px 0;
+    padding-top: 18px;
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+  }
+  .light-header {
+    margin: 0 20px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .bottom-nav {
+    margin: 0 20px max(12px, env(safe-area-inset-bottom));
+    padding-bottom: 12px;
+    border: 1px solid var(--cream-border);
+    border-radius: 20px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    box-shadow: 0 10px 22px rgba(60, 40, 10, .18);
+  }
+}
+
 /* ---------- Tabs (shop detail) ---------- */
 .tabs {
   display: flex;
@@ -649,19 +707,22 @@ a:hover {
 
 /* ---------- Item grid (record debt) ---------- */
 .item-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
+/* As wide as its name, then stretched to fill the row. The cap stops a lone tile spanning the screen. */
 .item-tile {
+  flex: 1 1 auto;
+  min-width: 104px;
+  max-width: 240px;
+  overflow-wrap: anywhere;
   border-radius: 14px;
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  justify-content: space-between;
-  aspect-ratio: 1;
   position: relative;
   cursor: pointer;
   border: 1px solid var(--cream-border);
@@ -678,7 +739,6 @@ a:hover {
 
 /* Between the items already in the bill and the rest. */
 .picked-divider {
-  grid-column: 1 / -1;
   width: 100%;
   margin: 6px 0;
   border: none;
@@ -686,6 +746,7 @@ a:hover {
 }
 
 .item-tile .tile-name {
+  margin-bottom: auto;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
@@ -718,6 +779,13 @@ a:hover {
   align-items: center;
   justify-content: center;
   padding: 0 4px;
+}
+
+/* Contribute no width of their own, or a tile would resize when + turns into the stepper. */
+.add-tile,
+.tile-stepper {
+  width: 0;
+  min-width: 100%;
 }
 
 .tile-stepper {
@@ -767,22 +835,6 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.add-item-tile {
-  border: 1px dashed var(--dashed-border);
-  background: var(--cream-panel);
-  border-radius: 14px;
-  padding: 12px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--muted-soft);
-  cursor: pointer;
-  aspect-ratio: 1;
-  font-family: inherit;
 }
 
 .hint-text {
@@ -1632,7 +1684,8 @@ a:hover {
 }
 .skeleton-row:last-child { border-bottom: none; }
 .skeleton-tile {
-  aspect-ratio: 1;
+  flex: 1 1 104px;
+  height: 104px;
   border-radius: 14px;
 }
 
@@ -1719,7 +1772,6 @@ select {
 .icon-btn-light,
 .shop-row,
 .item-tile,
-.add-item-tile,
 .add-tile,
 .tile-stepper button,
 .line-stepper button,
@@ -1747,7 +1799,6 @@ select {
 .chip:active,
 .shop-row:active,
 .item-tile:active,
-.add-item-tile:active,
 .add-tile:active,
 .tile-stepper button:active,
 .line-stepper button:active,
