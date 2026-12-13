@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatMoney } from '../lib/format.js';
+import { pickedFirst } from '../lib/pickedFirst.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 
 export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
@@ -67,6 +68,11 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
     }
     return list.sort((a, b) => a.name.localeCompare(b.name, 'th'));
   }, [prices, activeChip, sortBy, search]);
+
+  // Deliberately not keyed on qtyByItem: tiles stay put while tapping +/- (a moving tile puts another
+  // one under the finger) and regroup when the category, sort, search or item list changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tiles = useMemo(() => pickedFirst(visibleItems, qtyByItem), [visibleItems]);
 
   async function changeQty(itemId, delta) {
     setBusy(true);
@@ -149,8 +155,9 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
       </div>
 
       <div className="section-pad" style={{ paddingTop: 12 }}>
-        <div className="item-grid picked-first">
-          {visibleItems.map((item) => {
+        <div className="item-grid">
+          {tiles.map((item) => {
+            if (!item) return <hr key="divider" className="picked-divider" />;
             const entry = qtyByItem.get(item.id);
             const qty = entry?.quantity ?? 0;
             return (
