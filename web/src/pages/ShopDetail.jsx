@@ -44,6 +44,13 @@ export default function ShopDetail() {
       .catch(() => {});
   }, [shopId]);
 
+  // The seed is only good for the first mount: coming back to the record tab must
+  // refetch, or it shows the bill as it was when the page opened.
+  function selectTab(key) {
+    setRecordSeed(null);
+    setTab(key);
+  }
+
   if (!shop) {
     return (
       <div className="app">
@@ -88,7 +95,7 @@ export default function ShopDetail() {
 
         <div className="tabs" style={{ padding: 0, marginTop: 14 }}>
           {TABS.map((t) => (
-            <button key={t.key} className={`tab-btn ${tab === t.key ? 'active' : ''}`} onClick={() => setTab(t.key)}>
+            <button key={t.key} className={`tab-btn ${tab === t.key ? 'active' : ''}`} onClick={() => selectTab(t.key)}>
               {t.label}
             </button>
           ))}

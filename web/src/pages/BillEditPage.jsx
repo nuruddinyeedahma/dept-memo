@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatMoney } from '../lib/format.js';
+import { pickedFirst } from '../lib/pickedFirst.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
 
@@ -62,6 +63,11 @@ export default function BillEditPage() {
     if (sortBy === 'price') return list.sort((a, b) => a.effectivePrice - b.effectivePrice);
     return list.sort((a, b) => a.name.localeCompare(b.name, 'th'));
   }, [prices, activeChip, sortBy, search]);
+
+  // Deliberately not keyed on cart: tiles stay put while tapping +/- (a moving tile puts another
+  // one under the finger) and regroup when the category, sort, search or item list changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tiles = useMemo(() => pickedFirst(visibleItems, cart), [visibleItems]);
 
   function changeQty(item, delta) {
     setCart((prev) => {
@@ -174,8 +180,9 @@ export default function BillEditPage() {
           <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
-        <div className="item-grid picked-first" style={{ marginTop: 12 }}>
-          {visibleItems.map((item) => {
+        <div className="item-grid" style={{ marginTop: 12 }}>
+          {tiles.map((item) => {
+            if (!item) return <hr key="divider" className="picked-divider" />;
             const qty = cart.get(item.id)?.quantity ?? 0;
             return (
               <div key={item.id} className={`item-tile ${qty > 0 ? 'active' : ''}`}>
