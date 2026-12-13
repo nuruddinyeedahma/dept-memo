@@ -172,7 +172,7 @@ export default function BillEditPage() {
           <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
-        <div className="item-grid" style={{ marginTop: 12 }}>
+        <div className="item-grid picked-first" style={{ marginTop: 12 }}>
           {visibleItems.map((item) => {
             const qty = cart.get(item.id)?.quantity ?? 0;
             return (

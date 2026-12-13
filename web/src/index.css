@@ -676,6 +676,15 @@ a:hover {
   animation: select-glow-dark .5s ease;
 }
 
+/* Items already in the bill float to the top; at qty 0 they drop back in place.
+   overflow-anchor: keep the scroll position instead of following the moved tile. */
+.picked-first {
+  overflow-anchor: none;
+}
+.picked-first .item-tile.active {
+  order: -1;
+}
+
 .item-tile .tile-name {
   font-size: 13px;
   font-weight: 600;
