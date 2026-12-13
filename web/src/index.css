@@ -1042,14 +1042,25 @@ a:hover {
   justify-content: center;
   z-index: 60;
 }
-/* Installed iOS app: while the body is scroll-locked, inset:0 stops short of the
-   screen bottom by the status bar height. 100vh is the full screen there; a browser
-   tab must keep inset:0, since its 100vh runs underneath the toolbar. */
+/* Installed iOS app: the viewport is short of the real screen by the status bar height,
+   and iOS paints nothing below the end of the document. Locking the scroll (body fixed)
+   collapses the document, so hold it at full height and size the backdrops to match.
+   Only for the installed app: in a browser tab 100vh runs underneath the toolbar. */
 @media (display-mode: standalone) {
+  html {
+    min-height: 100vh;
+  }
   .sheet-backdrop,
   .modal-backdrop {
     bottom: auto;
     height: 100vh;
+  }
+}
+/* iOS fills any area it can't paint with the body colour: match the sheet if that still happens.
+   Phones only, as wider screens show the body beside .app. */
+@media (display-mode: standalone) and (max-width: 480px) {
+  body:has(.sheet-backdrop) {
+    background: var(--cream-panel);
   }
 }
 .sheet {
