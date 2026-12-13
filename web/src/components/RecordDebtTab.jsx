@@ -149,7 +149,7 @@ export default function RecordDebtTab({ shopId, initialPrices, initialBill }) {
       </div>
 
       <div className="section-pad" style={{ paddingTop: 12 }}>
-        <div className="item-grid">
+        <div className="item-grid picked-first">
           {visibleItems.map((item) => {
             const entry = qtyByItem.get(item.id);
             const qty = entry?.quantity ?? 0;
