@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { formatMoney, formatRelativeThai } from '../lib/format.js';
 import BottomNav from '../components/BottomNav.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
+import SearchBox from '../components/SearchBox.jsx';
 
 const SORTS = [
   { key: 'debt', label: 'ค้างมากสุด' },
@@ -110,10 +111,7 @@ export default function ShopList() {
       </div>
 
       <div className="section-pad">
-        <div className="search-box">
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาชื่อร้าน" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBox placeholder="ค้นหาชื่อร้าน" value={search} onChange={setSearch} />
 
         <div className="chip-row">
           {SORTS.map((s) => (

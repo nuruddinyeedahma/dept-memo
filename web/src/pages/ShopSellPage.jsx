@@ -7,6 +7,7 @@ import ItemSearchRow from '../components/ItemSearchRow.jsx';
 import CalcPad, { groupAmounts } from '../components/CalcPad.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import useSheetDrag from '../hooks/useSheetDrag.js';
+import SearchBox from '../components/SearchBox.jsx';
 
 // Real clips (trimmed to cut the dead air at both ends - freesound.org, community
 // license), preloaded once so playback starts the instant they're triggered.
@@ -496,15 +497,7 @@ export default function ShopSellPage() {
           <div className="sheet" ref={sheetRef} style={sheetStyle} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-handle" {...handleProps} />
             <div className="sheet-title" {...handleProps}>เลือกลูกค้า</div>
-            <div className="search-box">
-              <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-              <input
-                autoFocus
-                placeholder="พิมพ์ชื่อลูกค้า"
-                value={customerSearch}
-                onChange={(e) => setCustomerSearch(e.target.value)}
-              />
-            </div>
+            <SearchBox autoFocus placeholder="พิมพ์ชื่อลูกค้า" value={customerSearch} onChange={setCustomerSearch} />
 
             {customerSearch.trim() &&
               !existingDebts.some((d) => d.customerName.toLowerCase() === customerSearch.trim().toLowerCase()) && (

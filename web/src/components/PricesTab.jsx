@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
+import SearchBox from './SearchBox.jsx';
 
 export default function PricesTab({ shopId }) {
   const [prices, setPrices] = useState([]);
@@ -59,10 +60,7 @@ export default function PricesTab({ shopId }) {
 
   return (
     <div className="section-pad">
-      <div className="search-box">
-        <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-        <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </div>
+      <SearchBox value={search} onChange={setSearch} />
       <div className="hint-text" style={{ textAlign: 'left' }}>
         ใส่ตัวเลขเพื่อตั้งราคาเฉพาะร้านนี้ · เว้นว่างไว้จะใช้ราคากลาง
       </div>

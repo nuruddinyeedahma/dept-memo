@@ -6,6 +6,7 @@ import Loader from '../components/Loader.jsx';
 import SuccessCheck from '../components/SuccessCheck.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import useSheetDrag from '../hooks/useSheetDrag.js';
+import SearchBox from '../components/SearchBox.jsx';
 
 const openLines = (sale) => sale.items.filter((e) => e.unassigned);
 const openTotal = (sale) => openLines(sale).reduce((s, e) => s + e.unitPrice * e.quantity, 0);
@@ -181,10 +182,7 @@ export default function ShopAssignPage() {
                     ไม่มีสินค้าราคานี้ จึงแสดงทั้งหมด - เลือกชิ้นที่ถูกกว่าได้ ยอดที่เหลือค่อยระบุต่อ
                   </div>
                 )}
-                <div className="search-box">
-                  <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-                  <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-                </div>
+                <SearchBox value={search} onChange={setSearch} />
               </>
             )}
             {error && <p className="shake" style={{ color: 'var(--debt-red)', fontSize: 13, margin: 0 }}>{error}</p>}

@@ -3,6 +3,7 @@ import { adminApi as api } from '../adminApi.js';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import useSheetDrag from '../hooks/useSheetDrag.js';
 import Loader from './Loader.jsx';
+import SearchBox from './SearchBox.jsx';
 
 export default function ShopItemsBulkSheet({ shopId, shopName, onClose, onSaved }) {
   useLockBodyScroll();
@@ -72,10 +73,7 @@ export default function ShopItemsBulkSheet({ shopId, shopName, onClose, onSaved 
           </div>
         </div>
 
-        <div className="search-box">
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBox value={search} onChange={setSearch} />
 
         {items === null ? (
           <Loader />
