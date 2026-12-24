@@ -260,6 +260,12 @@ a:hover {
   color: var(--muted-faint);
 }
 
+/* Negative margins keep the box from growing when the button appears. */
+.search-clear {
+  flex-shrink: 0;
+  margin: -8px -8px -8px 0;
+}
+
 /* Search + "new item", above the item tiles. */
 .item-search-row {
   display: flex;

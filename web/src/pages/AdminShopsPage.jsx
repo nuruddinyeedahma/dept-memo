@@ -5,6 +5,7 @@ import AdminNav from '../components/AdminNav.jsx';
 import EditShopSheet from '../components/EditShopSheet.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
+import SearchBox from '../components/SearchBox.jsx';
 
 export default function AdminShopsPage() {
   const [shops, setShops] = useState([]);
@@ -52,10 +53,7 @@ export default function AdminShopsPage() {
       </div>
 
       <div className="section-pad">
-        <div className="search-box">
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาชื่อร้าน" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBox placeholder="ค้นหาชื่อร้าน" value={search} onChange={setSearch} />
 
         {loading ? (
           <Loader />

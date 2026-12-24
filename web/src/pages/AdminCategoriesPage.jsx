@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminApi as api } from '../adminApi.js';
 import Loader from '../components/Loader.jsx';
+import SearchBox from '../components/SearchBox.jsx';
 
 export default function AdminCategoriesPage() {
   const navigate = useNavigate();
@@ -80,10 +81,7 @@ export default function AdminCategoriesPage() {
       </div>
 
       <div className="section-pad">
-        <div className="search-box">
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBox value={search} onChange={setSearch} />
 
         {items === null ? (
           <Loader />

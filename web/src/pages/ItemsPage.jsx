@@ -6,6 +6,7 @@ import ItemSheet from '../components/ItemSheet.jsx';
 import ShopItemsBulkSheet from '../components/ShopItemsBulkSheet.jsx';
 import useLockBodyScroll from '../hooks/useLockBodyScroll.js';
 import Loader from '../components/Loader.jsx';
+import SearchBox from '../components/SearchBox.jsx';
 
 export default function ItemsPage() {
   const navigate = useNavigate();
@@ -78,10 +79,7 @@ export default function ItemsPage() {
       </div>
 
       <div className="section-pad">
-        <div className="search-box">
-          <span style={{ color: 'var(--muted-faint)' }}>⌕</span>
-          <input placeholder="ค้นหาสินค้า" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBox value={search} onChange={setSearch} />
         <div className="hint-text" style={{ textAlign: 'left' }}>
           แตะรายการเพื่อแก้ไขราคากลางหรือเลือกร้านที่ผูกไว้
         </div>
